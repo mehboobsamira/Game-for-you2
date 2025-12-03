@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultimate Love Kit — From Mehboob to My Kuchupuchu 😋</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#fff0f4;--accent:#ff4b8b;--glass:rgba(255,255,255,0.9);--card-shadow:0 12px 40px rgba(0,0,0,0.12);
+  --muted:#666;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+body{min-height:100vh;background:linear-gradient(180deg,#fff6fb 0%, #fff 60%);color:#222;display:flex;align-items:center;justify-content:center;padding:20px;}
+.app{width:100%;max-width:980px;background:linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,250,250,0.9));border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden;border:1px solid rgba(0,0,0,0.04);}
+.header{padding:18px 22px;background:linear-gradient(90deg,rgba(255,120,150,0.95),rgba(255,192,200,0.95));color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.header h1{font-size:1.05rem;}
+.controls{display:flex;gap:8px;align-items:center;}
+.toggle{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.16);padding:6px 10px;border-radius:999px;color:white;}
+.content{padding:18px;}
+.section-row{display:grid;grid-template-columns:1fr 320px;gap:18px;}
+.left{min-height:420px;}
+.card{background:var(--glass);border-radius:12px;padding:14px;box-shadow:var(--card-shadow);margin-bottom:14px;border:1px solid rgba(0,0,0,0.04);}
+.game-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.game-box{background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.95));padding:12px;border-radius:10px;cursor:pointer;border:1px solid rgba(0,0,0,0.04);transition:transform .14s ease, box-shadow .14s ease;}
+.game-box:focus{outline:3px solid rgba(255,75,139,0.12);}
+.game-box:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(255,90,140,0.08);}
+.game-box.locked{opacity:0.45;filter:grayscale(0.2);cursor:not-allowed;transform:none;box-shadow:none;}
+.small{font-size:0.85rem;color:var(--muted);}
+.controls button{padding:8px 12px;border-radius:10px;border:none;background:white;color:var(--accent);font-weight:600;cursor:pointer;}
+.right{min-width:280px;}
+.status{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff);}
+.progress-bar{height:12px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden;margin-top:8px;}
+.progress{height:100%;background:linear-gradient(90deg,#ff7aa3,var(--accent));width:0%;transition:width 400ms ease;}
+.footer{padding:12px;text-align:center;font-size:0.85rem;color:var(--muted);}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:60;}
+.modal{background:white;padding:18px;border-radius:12px;max-width:560px;width:92%;box-shadow:0 18px 60px rgba(0,0,0,0.3);}
+.row{display:flex;gap:8px;align-items:center;}
+.center{display:flex;align-items:center;justify-content:center;}
+.hidden{display:none;}
+.emoji-tile{background:linear-gradient(180deg,#fff,#faf0f6);display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:8px;cursor:pointer;border:1px solid rgba(0,0,0,0.04);height:64px;user-select:none;}
+.emoji-tile.flipped{background:#ffeef4;transform:translateY(-4px);box-shadow:0 8px 20px rgba(255,90,140,0.12);}
+
+/* responsive */
+@media (max-width:880px){.section-row{grid-template-columns:1fr;} .right{order:2}}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="Ultimate Love Kit">
+  <div class="header">
+    <h1>Ultimate Love Kit — From <strong>Mehboob</strong> to My <strong>Kuchupuchu</strong> 😋</h1>
+    <div class="controls">
+      <label class="toggle"><input id="voiceToggle" type="checkbox" /> Voice</label>
+      <button id="resetAll" title="Reset progress">Reset</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="section-row">
+      <div class="left">
+        <div class="card">
+          <div class="game-title"><strong>Activities</strong><span class="small">Complete one → answer a question → unlock next</span></div>
+          <div class="game-grid" id="gameGrid" aria-live="polite">
+            <!-- Game boxes populated by JS -->
+          </div>
+        </div>
+
+        <div class="card" id="gamePlayArea">
+          <div id="gameIntro" class="center"><div class="small">Select the first unlocked activity to start.</div></div>
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="card status">
+          <div><strong>Progress</strong></div>
+          <div id="progressText" class="small">0 / 8 completed</div>
+          <div class="progress-bar"><div class="progress" id="progressBar"></div></div>
+          <div style="margin-top:8px;" id="currentGameName" class="small">No activity active</div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div><strong>Voice & Sweet Lines</strong></div>
+          <div class="small" style="margin-top:8px;">Toggle to let the browser speak short romantic lines.</div>
+          <div style="margin-top:10px;"><button id="speakLine">Say a romantic line</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="footer">Made with care — For my Kuchupuchu (Jaan Samira) ❤️</div>
+</div>
+
+<!-- Modal: personalized question before unlocking next -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" role="document">
+    <h3 id="modalTitle">A small question for my Kuchupuchu</h3>
+    <p id="modalQ">...</p>
+    <div style="margin-top:12px;" class="row">
+      <input id="modalAnswer" placeholder="Type honestly..." style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd" />
+      <button id="modalSubmit">Submit</button>
+    </div>
+    <div id="modalMsg" class="small hidden" style="margin-top:8px;color:green"></div>
+  </div>
+</div>
+
+<script>
+/* --- App state --- */
+const games = [
+  {id:'story', title:'Romantic Story Mode', desc:'Make choices to create a tiny memory.', completed:false},
+  {id:'emoji', title:'Emoji Match', desc:'Find matching emoji pairs (no photos).', completed:false},
+  {id:'wheel', title:'Spin the Love Wheel', desc:'Spin for dares, compliments or sweet prompts.', completed:false},
+  {id:'rain', title:'Heart Rain', desc:'Tap to release floating love messages.', completed:false},
+  {id:'diary', title:'Pastel Notebook', desc:'Write a short note — saved locally.', completed:false},
+  {id:'quiz', title:'Me Quiz', desc:'Fun multiple-choice about me (Mehboob).', completed:false},
+  {id:'mood', title:'Heartbeat Mood', desc:'Play with a pulsing heart.', completed:false},
+  {id:'portal', title:'Love Portal', desc:'Animated cards — visual delight.', completed:false},
+];
+
+let progress = 0;
+let activeGame = null;
+let voiceEnabled = false;
+
+/* small personalization tokens */
+const petNames = { you: "Kuchupuchu", my: "Jaan Samira", me: "Mehboob" };
+
+/* --- Helpers --- */
+const el = s => document.querySelector(s);
+const elAll = s => Array.from(document.querySelectorAll(s));
+
+function speak(text){
+  if(!voiceEnabled) return;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 1;
+    u.pitch = 1.02;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){ console.warn('speech not supported', e); }
+}
+
+/* persist to localStorage so you can reopen */
+function saveState(){
+  localStorage.setItem('ulk_state', JSON.stringify({ progress, completed: games.map(g=>g.completed) }));
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem('ulk_state');
+    if(!raw) return;
+    const st = JSON.parse(raw);
+    if(Array.isArray(st.completed)){
+      games.forEach((g,i)=> g.completed = !!st.completed[i]);
+      progress = typeof st.progress === 'number' ? st.progress : games.findIndex(g=>!g.completed);
+      if(progress < 0) progress = 0;
+    }
+  }catch(e){ console.warn(e); }
+}
+
+/* --- UI build --- */
+const grid = el('#gameGrid');
+function renderGrid(){
+  grid.innerHTML = '';
+  games.forEach((g,i)=>{
+    const div = document.createElement('div');
+    div.className = 'game-box' + (i>progress ? ' locked' : '');
+    div.setAttribute('data-game', g.id);
+    div.tabIndex = i>progress ? -1 : 0;
+    div.innerHTML = `<strong>${i+1}. ${g.title}</strong><div class="small">${g.desc}</div><div class="small" aria-hidden="true">${g.completed? '✓ Completed':''}</div>`;
+    div.addEventListener('click', ()=> tryOpenGame(i));
+    div.addEventListener('keydown', e => { if((e.key==='Enter' || e.key===' ') && i<=progress) tryOpenGame(i); });
+    grid.appendChild(div);
+  });
+  updateProgressUI();
+}
+
+function updateProgressUI(){
+  const done = games.filter(g=>g.completed).length;
+  el('#progressText').textContent = `${done} / ${games.length} completed`;
+  el('#progressBar').style.width = `${(done/games.length)*100}%`;
+  saveState();
+}
+
+/* --- Sequential gating --- */
+function tryOpenGame(index){
+  if(index>progress){
+    speak("Please complete previous activities to unlock this.");
+    return;
+  }
+  activeGame = games[index];
+  el('#currentGameName').textContent = `Active: ${activeGame.title}`;
+  showGameUI(activeGame.id);
+}
+
+/* --- Modal questions (personalized) --- */
+const modal = el('#modalBackdrop');
+function askQuestionThen(continuation){
+  const q = personalizedQuestion();
+  el('#modalQ').textContent = q;
+  el('#modalAnswer').value = '';
+  el('#modalMsg').classList.add('hidden');
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden','false');
+  el('#modalSubmit').onclick = ()=> {
+    const ans = el('#modalAnswer').value.trim();
+    if(!ans){
+      el('#modalMsg').textContent = 'Please answer with something from the heart.';
+      el('#modalMsg').style.color = 'crimson';
+      el('#modalMsg').classList.remove('hidden');
+      return;
+    }
+    el('#modalMsg').textContent = 'Lovely answer recorded.';
+    el('#modalMsg').style.color = 'green';
+    el('#modalMsg').classList.remove('hidden');
+    speak('Lovely answer. Thank you.');
+    setTimeout(()=>{
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+      continuation();
+    }, 700);
+  };
+}
+
+function personalizedQuestion(){
+  const qs = [
+    `What is one small thing I ( ${petNames.me} ) do that always makes you smile, ${petNames.you}?`,
+    `Which moment with me do you replay the most in your head, ${petNames.my}?`,
+    `If I could cook one special meal for you this week, what would melt your heart, ${petNames.you}?`,
+    `Name one tiny habit of mine that you find secretly adorable, ${petNames.you}.`,
+    `If I promise to give you one whole day of attention, how would you like to spend it, ${petNames.my}?`,
+    `Tell me one word you would whisper to me when we are alone, ${petNames.my}.`,
+    `What's one song that makes you think of me, ${petNames.you}?`,
+    `If we could travel tomorrow, where would you take me, ${petNames.you}?`,
+    `What compliment from me means the most to you, ${petNames.my}?`,
+    `What should I do more often to make you feel loved, ${petNames.you}?`
+  ];
+  return qs[Math.floor(Math.random()*qs.length)];
+}
+
+/* --- After finishing a game --- */
+function completeActive(){
+  if(!activeGame) return;
+  activeGame.completed = true;
+  const idx = games.findIndex(g=>g.id===activeGame.id);
+  if(idx >= 0 && idx === progress) progress = Math.min(progress+1, games.length-1);
+  updateProgressUI();
+  renderGrid();
+  speak(`Great! You completed ${activeGame.title}. Answer a small question to unlock the next.`);
+}
+
+/* --- Voice toggle --- */
+el('#voiceToggle').addEventListener('change', e => { voiceEnabled = e.target.checked; if(voiceEnabled) speak('Voice enabled'); });
+el('#resetAll').addEventListener('click', ()=> {
+  if(confirm('Reset all progress?')){
+    games.forEach(g=>g.completed=false);
+    progress = 0;
+    activeGame = null;
+    el('#gamePlayArea').innerHTML = '<div id="gameIntro" class="center"><div class="small">Select the first unlocked activity to start.</div></div>';
+    renderGrid();
+    saveState();
+    speak('All progress reset.');
+  }
+});
+
+el('#speakLine').addEventListener('click', ()=> {
+  const lines = [
+    `My ${petNames.you}, you are my favorite story.`,
+    `Every day with you, ${petNames.my}, feels like home.`,
+    `I choose you, ${petNames.you}, always and forever.`
+  ];
+  const l = lines[Math.floor(Math.random()*lines.length)];
+  speak(l);
+});
+
+/* ----------------------------- */
+/* Game implementations (lightweight & working) */
+/* ----------------------------- */
+
+// 1. Story mode
+function renderStory(area){
+  const wrap = document.createElement('div');
+  wrap.className = 'story';
+  wrap.innerHTML = `
+    <div class="game-title"><strong>Romantic Story Mode</strong><button id="storyFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div id="story-scene" style="min-height:140px;padding:12px;border-radius:8px;background:linear-gradient(180deg,#fff,#fff6fb);">You walk up to ${petNames.you} with a tiny gift. What do you do?</div>
+    <div style="margin-top:10px;" class="row">
+      <button id="c1">Smile & hold hand</button>
+      <button id="c2">Give a warm compliment</button>
+      <button id="c3">Share a silly memory</button>
+    </div>
+    <div id="storyLog" style="margin-top:10px;" class="small"></div>
+  `;
+  area.appendChild(wrap);
+  const scene = wrap.querySelector('#story-scene');
+  const log = wrap.querySelector('#storyLog');
+  wrap.querySelector('#c1').addEventListener('click', ()=> { scene.textContent = `${petNames.you} squeezes your hand and smiles.`; log.textContent = 'You chose closeness.'; speak('A warm hand in yours.'); });
+  wrap.querySelector('#c2').addEventListener('click', ()=> { scene.textContent = `${petNames.you} blushes at your words.`; log.textContent = 'You chose words.'; speak('Your words touched her.'); });
+  wrap.querySelector('#c3').addEventListener('click', ()=> { scene.textContent = `You both laugh remembering a silly moment.`; log.textContent = 'You chose laughter.'; speak('Laughter brings you closer.'); });
+  wrap.querySelector('#storyFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=> speak('Next unlocked.')); });
+}
+
+// 2. Emoji match
+function renderEmoji(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Emoji Match</strong><button id="emojiFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div id="emojiIntro" class="small">Find matching emoji pairs. Match all to auto-complete.</div>
+    <div id="emoji-grid" style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+    <div style="margin-top:8px;" class="small">Matches: <span id="emojiMatches">0</span> / 6 · Moves: <span id="emojiMoves">0</span></div>
+  `;
+  area.appendChild(c);
+  const grid = c.querySelector('#emoji-grid');
+  const matchesEl = c.querySelector('#emojiMatches');
+  const movesEl = c.querySelector('#emojiMoves');
+  const emojiSets = ['❤️','💫','💍','💋','🌙','🌹'];
+  let doubled = [];
+  let tiles = [];
+  let flipped = [];
+  let matched = 0;
+  let moves = 0;
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  function init(){
+    grid.innerHTML = '';
+    tiles = [];
+    matched = 0; moves = 0;
+    matchesEl.textContent = '0'; movesEl.textContent = '0';
+    doubled = shuffle([...emojiSets, ...emojiSets]);
+    doubled.forEach((em, idx)=>{
+      const t = document.createElement('div');
+      t.className = 'emoji-tile';
+      t.dataset.emoji = em;
+      t.tabIndex = 0;
+      t.addEventListener('click', ()=> onTileClick(t));
+      t.addEventListener('keydown', e=> { if(e.key==='Enter' || e.key===' ') onTileClick(t); });
+      grid.appendChild(t);
+      tiles.push(t);
+    });
+  }
+
+  function onTileClick(tile){
+    if(tile.classList.contains('matched') || tile.classList.contains('flipped')) return;
+    if(flipped.length === 2) return;
+    tile.classList.add('flipped'); tile.textContent = tile.dataset.emoji;
+    flipped.push(tile);
+    if(flipped.length === 2){
+      moves++; movesEl.textContent = moves;
+      const [a,b] = flipped;
+      if(a.dataset.emoji === b.dataset.emoji){
+        setTimeout(()=> {
+          a.classList.add('matched'); b.classList.add('matched');
+          a.classList.remove('flipped'); b.classList.remove('flipped');
+          matched++; matchesEl.textContent = matched;
+          flipped = [];
+          if(matched === emojiSets.length){
+            speak('All emoji pairs matched. Well done!');
+            completeActive();
+            askQuestionThen(()=>{});
+          }
+        }, 350);
+      } else {
+        setTimeout(()=> {
+          a.classList.remove('flipped'); b.classList.remove('flipped');
+          a.textContent = ''; b.textContent = '';
+          flipped = [];
+        }, 600);
+      }
+    }
+  }
+
+  init();
+  c.querySelector('#emojiFinish').addEventListener('click', ()=> {
+    if(matched < emojiSets.length){
+      if(!confirm('Not all matched. Finish anyway?')) return;
+    }
+    completeActive();
+    askQuestionThen(()=>{});
+  });
+}
+
+// 3. Spin wheel
+function renderWheel(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Spin the Love Wheel</strong><button id="wheelFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div id="wheel" style="width:220px;height:220px;border-radius:999px;border:10px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,0.08);cursor:pointer;">SPIN</div>
+      <div class="small">Click the wheel to spin and get a sweet prompt.</div>
+    </div>
+  `;
+  area.appendChild(c);
+  const wheel = c.querySelector('#wheel');
+  const outcomes = [
+    `Compliment: ${petNames.my}, your laugh is my favorite.`,
+    `Dare: Send a short voice note saying "I miss you".`,
+    `Secret: What's one thing you remember about our first date?`,
+    `Compliment: You make ordinary days magical.`,
+    `Dare: Whisper a silly secret into the phone and send it.`
+  ];
+  wheel.addEventListener('click', ()=> {
+    const o = outcomes[Math.floor(Math.random()*outcomes.length)];
+    speak(o);
+    alert(o);
+  });
+  c.querySelector('#wheelFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+// 4. Heart rain
+function renderRain(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Heart Rain</strong><button id="rainFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div style="min-height:140px;padding:12px;border-radius:8px;background:linear-gradient(180deg,#fff6fb,#fff);position:relative;overflow:hidden;">
+      <div class="small">Click anywhere inside to release a floating message for ${petNames.you}.</div>
+    </div>
+  `;
+  area.appendChild(c);
+  const container = c.querySelector('div[style*="min-height"]');
+  container.addEventListener('click', e => {
+    const msg = document.createElement('div');
+    const choices = ['I love you','You are my home','Forever','My heart','Always you','Miss you right now'];
+    msg.textContent = choices[Math.floor(Math.random()*choices.length)];
+    msg.style.position = 'absolute';
+    msg.style.left = Math.max(6, Math.random()*80) + '%';
+    msg.style.bottom = '-10px';
+    msg.style.background = 'rgba(255,255,255,0.95)';
+    msg.style.padding = '8px 12px';
+    msg.style.borderRadius = '14px';
+    msg.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
+    container.appendChild(msg);
+    speak(msg.textContent);
+    let bottom = -10;
+    const id = setInterval(()=> {
+      bottom += 2.5;
+      msg.style.bottom = bottom + 'px';
+      msg.style.opacity = 1 - (bottom/180);
+      if(bottom > 170){ clearInterval(id); msg.remove(); }
+    }, 30);
+  });
+  c.querySelector('#rainFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+// 5. Pastel diary (saves locally)
+function renderDiary(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Pastel Notebook</strong><button id="diaryFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <textarea id="diaryText" placeholder="Write a short note for ${petNames.you}..." style="width:100%;height:120px;padding:10px;border-radius:8px;border:1px solid #eee"></textarea>
+    <div style="margin-top:8px;" class="row"><button id="saveNote" style="padding:8px 12px;border-radius:8px">Save Note</button><div id="noteMsg" class="small"></div></div>
+  `;
+  area.appendChild(c);
+  const ta = c.querySelector('#diaryText');
+  const noteMsg = c.querySelector('#noteMsg');
+  // load previous notes
+  const saved = localStorage.getItem('ulk_notes');
+  if(saved) ta.value = saved;
+  c.querySelector('#saveNote').addEventListener('click', ()=> {
+    const t = ta.value.trim();
+    if(!t){ noteMsg.textContent = 'Write something sweet.'; return; }
+    localStorage.setItem('ulk_notes', t);
+    noteMsg.textContent = 'Saved. She can read this later.';
+    speak('Note saved');
+  });
+  c.querySelector('#diaryFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+// 6. Me Quiz (personalized)
+function renderQuiz(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Me Quiz</strong><button id="quizFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div class="small">Answer a few fun multiple-choice questions about ${petNames.me}.</div>
+    <div style="margin-top:10px;" id="quizArea"></div>
+  `;
+  area.appendChild(c);
+  const quizArea = c.querySelector('#quizArea');
+  const qs = [
+    {q: "What's my favorite late-night snack?", opts: ['Tea & biscuits','Grilled sandwich','Fried samosa']},
+    {q: "What makes me blush the most?", opts: ['A surprise hug','A handwritten note','A silly dance']},
+    {q: "If I could choose a weekend, I'd prefer:", opts: ['Explore a new city','Stay in and watch movies','Cook together']}
+  ];
+  let index = 0;
+  function renderQ(){
+    if(index >= qs.length) { quizArea.innerHTML = '<div class="small">Quiz done — nice!</div>'; return; }
+    const cur = qs[index];
+    quizArea.innerHTML = `<div class="small"><strong>Q${index+1}:</strong> ${cur.q}</div><div style="margin-top:8px;" class="row"></div>`;
+    const row = quizArea.querySelector('.row');
+    cur.opts.forEach(opt=>{
+      const b = document.createElement('button');
+      b.className = 'qBtn';
+      b.style.padding = '8px 10px';
+      b.style.borderRadius = '8px';
+      b.style.border = '1px solid rgba(0,0,0,0.06)';
+      b.textContent = opt;
+      b.addEventListener('click', ()=> {
+        speak('Nice choice');
+        alert('Answer saved.');
+        index++;
+        renderQ();
+      });
+      row.appendChild(b);
+    });
+  }
+  renderQ();
+  c.querySelector('#quizFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+// 7. Heartbeat mood
+function renderMood(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Heartbeat Mood</strong><button id="moodFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div id="heart" style="width:140px;height:140px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 12px 40px rgba(255,75,139,0.12);">❤</div>
+      <div class="small">Click heart to pulse. Use slider below to change speed.</div>
+    </div>
+    <div style="margin-top:10px;" class="row"><input id="speed" type="range" min="500" max="1800" value="1000" /></div>
+  `;
+  area.appendChild(c);
+  const heart = c.querySelector('#heart');
+  const speed = c.querySelector('#speed');
+  function pulse(dur){
+    heart.getAnimations().forEach(a=>a.cancel());
+    heart.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:dur,iterations:Infinity});
+  }
+  pulse(parseInt(speed.value));
+  speed.addEventListener('input', e => { pulse(parseInt(e.target.value)); speak('heartbeat speed changed'); });
+  heart.addEventListener('click', ()=> { heart.animate([{transform:'scale(1)'},{transform:'scale(1.28)'},{transform:'scale(1)'}],{duration:700}); speak('heartbeat'); });
+  c.querySelector('#moodFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+// 8. Love Portal (visual)
+function renderPortal(area){
+  const c = document.createElement('div');
+  c.innerHTML = `
+    <div class="game-title"><strong>Love Portal</strong><button id="portalFinish" style="padding:6px 10px;border-radius:8px;background:var(--accent);color:white;border:none">Finish</button></div>
+    <div style="min-height:140px;padding:12px;border-radius:8px;background:linear-gradient(90deg,#fff,#fff6f8);display:flex;gap:8px;align-items:center;justify-content:center;">
+      <div style="width:80px;height:120px;border-radius:12px;background:linear-gradient(180deg,#fff,#ffeef6);box-shadow:0 8px 20px rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;">💌</div>
+      <div class="small">A tiny animated card — visual delight for ${petNames.you}.</div>
+    </div>
+  `;
+  area.appendChild(c);
+  c.querySelector('#portalFinish').addEventListener('click', ()=> { completeActive(); askQuestionThen(()=>{}); });
+}
+
+/* --- show game UI switcher --- */
+function showGameUI(id){
+  const area = el('#gamePlayArea');
+  area.innerHTML = ''; // clear
+  el('#gameIntro')?.classList.add('hidden');
+  switch(id){
+    case 'story': renderStory(area); break;
+    case 'emoji': renderEmoji(area); break;
+    case 'wheel': renderWheel(area); break;
+    case 'rain': renderRain(area); break;
+    case 'diary': renderDiary(area); break;
+    case 'quiz': renderQuiz(area); break;
+    case 'mood': renderMood(area); break;
+    case 'portal': renderPortal(area); break;
+    default: area.innerHTML = '<div class="small">Activity not found</div>';
+  }
+}
+
+/* --- Initialize --- */
+loadState();
+renderGrid();
+updateProgressUI();
+
+/* expose for console debugging if needed */
+window.ulk = { games, renderGrid, showGameUI, completeActive };
+
+</script>
+</body>
+</html>
